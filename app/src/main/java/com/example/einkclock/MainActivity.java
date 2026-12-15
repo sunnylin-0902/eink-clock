@@ -13,7 +13,9 @@ import android.os.Handler;
 import android.os.PowerManager;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -21,7 +23,9 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
 
-    private TextView timeText;
+    private LinearLayout timeContainer;
+    private TextView hourText;
+    private TextView minuteText;
     private TextView dateText;
     private TextView batteryText;
     private View refreshOverlay;
@@ -40,7 +44,9 @@ public class MainActivity extends Activity {
             wakeLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ON_AFTER_RELEASE, "EInkClock:KeepAwake");
         }
 
-        timeText = (TextView) findViewById(R.id.timeText);
+        timeContainer = (LinearLayout) findViewById(R.id.timeContainer);
+        hourText = (TextView) findViewById(R.id.hourText);
+        minuteText = (TextView) findViewById(R.id.minuteText);
         dateText = (TextView) findViewById(R.id.dateText);
         batteryText = (TextView) findViewById(R.id.batteryText);
         refreshOverlay = findViewById(R.id.refreshOverlay);
@@ -99,14 +105,43 @@ public class MainActivity extends Activity {
 
     private void applyOrientationLayout() {
         int orientation = getResources().getConfiguration().orientation;
+        ViewGroup.LayoutParams hParams = hourText.getLayoutParams();
+        ViewGroup.LayoutParams mParams = minuteText.getLayoutParams();
+
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 150);
+            // 縱向：上下擺
+            if (timeContainer != null) {
+                timeContainer.setOrientation(LinearLayout.VERTICAL);
+            }
+            if (hParams instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) hParams).setMargins(0, 0, 0, 0);
+                hourText.setLayoutParams(hParams);
+            }
+            if (mParams instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) mParams).setMargins(0, 8, 0, 0);
+                minuteText.setLayoutParams(mParams);
+            }
+            hourText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 160);
+            minuteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 160);
             dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
             if (batteryText != null) {
                 batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
             }
         } else {
-            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 200);
+            // 橫向：左右擺
+            if (timeContainer != null) {
+                timeContainer.setOrientation(LinearLayout.HORIZONTAL);
+            }
+            if (hParams instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) hParams).setMargins(0, 0, 16, 0);
+                hourText.setLayoutParams(hParams);
+            }
+            if (mParams instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) mParams).setMargins(0, 0, 0, 0);
+                minuteText.setLayoutParams(mParams);
+            }
+            hourText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 200);
+            minuteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 200);
             dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
             if (batteryText != null) {
                 batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
@@ -142,10 +177,12 @@ public class MainActivity extends Activity {
 
     private void updateClock() {
         Date now = new Date();
-        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        SimpleDateFormat hourFormat = new SimpleDateFormat("HH", Locale.getDefault());
+        SimpleDateFormat minuteFormat = new SimpleDateFormat("mm", Locale.getDefault());
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd EEEE", Locale.TRADITIONAL_CHINESE);
 
-        timeText.setText(timeFormat.format(now));
+        hourText.setText(hourFormat.format(now));
+        minuteText.setText(minuteFormat.format(now));
         dateText.setText(dateFormat.format(now));
     }
 
