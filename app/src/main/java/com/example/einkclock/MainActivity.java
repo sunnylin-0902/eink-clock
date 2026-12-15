@@ -1,0 +1,83 @@
+package com.example.einkclock;
+
+import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+
+    private TextView timeText;
+    private TextView dateText;
+    private TextView batteryText;
+    private BroadcastReceiver clockAndBatteryReceiver;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setContentView(R.layout.activity_main);
+
+        timeText = (TextView) findViewById(R.id.timeText);
+        dateText = (TextView) findViewById(R.id.dateText);
+        batteryText = (TextView) findViewById(R.id.batteryText);
+
+        updateClock();
+
+        clockAndBatteryReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                String action = intent.getAction();
+                if (Intent.ACTION_TIME_TICK.equals(action)
+                        || Intent.ACTION_TIME_CHANGED.equals(action)
+                        || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+                    updateClock();
+                } else if (Intent.ACTION_BATTERY_CHANGED.equals(action)) {
+                    int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                    int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                    if (level >= 0 && scale > 0) {
+                        int pct = (int) ((level / (float) scale) * 100);
+                        batteryText.setText("電量 " + pct + "%");
+                    }
+                }
+            }
+        };
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateClock();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_TIME_TICK);
+        filter.addAction(Intent.ACTION_TIME_CHANGED);
+        filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        filter.addAction(Intent.ACTION_BATTERY_CHANGED);
+        registerReceiver(clockAndBatteryReceiver, filter);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (clockAndBatteryReceiver != null) {
+            unregisterReceiver(clockAndBatteryReceiver);
+        }
+    }
+
+    private void updateClock() {
+        Date now = new Date();
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd EEEE", Locale.TRADITIONAL_CHINESE);
+
+        timeText.setText(timeFormat.format(now));
+        dateText.setText(dateFormat.format(now));
+    }
+}
