@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
@@ -29,6 +30,14 @@ public class MainActivity extends Activity {
         timeText = (TextView) findViewById(R.id.timeText);
         dateText = (TextView) findViewById(R.id.dateText);
         batteryText = (TextView) findViewById(R.id.batteryText);
+
+        TextView closeBtn = (TextView) findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
 
         updateClock();
 
