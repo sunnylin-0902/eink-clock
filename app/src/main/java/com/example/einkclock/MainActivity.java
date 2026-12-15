@@ -5,8 +5,11 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.BatteryManager;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -39,6 +42,20 @@ public class MainActivity extends Activity {
             }
         });
 
+        TextView rotateBtn = (TextView) findViewById(R.id.rotateBtn);
+        rotateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int currentOrientation = getResources().getConfiguration().orientation;
+                if (currentOrientation == Configuration.ORIENTATION_PORTRAIT) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                } else {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                }
+            }
+        });
+
+        applyOrientationLayout();
         updateClock();
 
         clockAndBatteryReceiver = new BroadcastReceiver() {
@@ -59,6 +76,17 @@ public class MainActivity extends Activity {
                 }
             }
         };
+    }
+
+    private void applyOrientationLayout() {
+        int orientation = getResources().getConfiguration().orientation;
+        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 120);
+            dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
+        } else {
+            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 160);
+            dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
+        }
     }
 
     @Override
