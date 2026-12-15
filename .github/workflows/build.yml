@@ -20,16 +20,18 @@ jobs:
 
       - name: Install Android 22 SDK & Build Tools
         env:
-          SKIP_JDK_VERSION_CHECK: '1'
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-22" "build-tools;28.0.3"
 
-      - name: Install Gradle 5.6.4 & Build Debug APK
-        run: |
-          curl -L -o gradle.zip https://gradle.org
-          unzip -q gradle.zip
-          ./gradle-5.6.4/bin/gradle assembleDebug
+      - name: Setup Gradle 5.6.4
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '5.6.4'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
