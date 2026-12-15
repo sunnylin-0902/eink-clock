@@ -28,8 +28,10 @@ jobs:
         with:
           gradle-version: '5.6.4'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      - name: Fix XML Namespace & Build Debug APK
+        run: |
+          sed -i 's|android.com"|https://android.com"|g' app/src/main/AndroidManifest.xml app/src/main/res/layout/activity_main.xml
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
