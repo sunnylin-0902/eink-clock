@@ -9,6 +9,7 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.BatteryManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.PowerManager;
 import android.util.TypedValue;
 import android.view.View;
@@ -23,8 +24,10 @@ public class MainActivity extends Activity {
     private TextView timeText;
     private TextView dateText;
     private TextView batteryText;
+    private View refreshOverlay;
     private BroadcastReceiver clockAndBatteryReceiver;
     private PowerManager.WakeLock wakeLock;
+    private Handler handler = new Handler();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +43,7 @@ public class MainActivity extends Activity {
         timeText = (TextView) findViewById(R.id.timeText);
         dateText = (TextView) findViewById(R.id.dateText);
         batteryText = (TextView) findViewById(R.id.batteryText);
+        refreshOverlay = findViewById(R.id.refreshOverlay);
 
         TextView closeBtn = (TextView) findViewById(R.id.closeBtn);
         closeBtn.setOnClickListener(new View.OnClickListener() {
@@ -59,6 +63,14 @@ public class MainActivity extends Activity {
                 } else {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
                 }
+            }
+        });
+
+        TextView refreshBtn = (TextView) findViewById(R.id.refreshBtn);
+        refreshBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                triggerFullRefresh();
             }
         });
 
@@ -129,5 +141,18 @@ public class MainActivity extends Activity {
 
         timeText.setText(timeFormat.format(now));
         dateText.setText(dateFormat.format(now));
+    }
+
+    private void triggerFullRefresh() {
+        updateClock();
+        if (refreshOverlay != null) {
+            refreshOverlay.setVisibility(View.VISIBLE);
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    refreshOverlay.setVisibility(View.GONE);
+                }
+            }, 350);
+        }
     }
 }
