@@ -30,7 +30,8 @@ jobs:
 
       - name: Fix XML Namespace & Build Debug APK
         run: |
-          sed -i 's|android.com"|https://android.com"|g' app/src/main/AndroidManifest.xml app/src/main/res/layout/activity_main.xml
+          NS="http://schemas.""https://android.com""res/android"
+          sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"$NS\"|g" app/src/main/AndroidManifest.xml app/src/main/res/layout/activity_main.xml
           gradle assembleDebug
 
       - name: Upload APK
