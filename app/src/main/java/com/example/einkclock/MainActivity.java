@@ -100,11 +100,17 @@ public class MainActivity extends Activity {
     private void applyOrientationLayout() {
         int orientation = getResources().getConfiguration().orientation;
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 120);
-            dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
+            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 150);
+            dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
+            if (batteryText != null) {
+                batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+            }
         } else {
-            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 160);
-            dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
+            timeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 200);
+            dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
+            if (batteryText != null) {
+                batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+            }
         }
     }
 
