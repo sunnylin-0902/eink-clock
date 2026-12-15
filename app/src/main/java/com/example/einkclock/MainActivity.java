@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout timeContainer;
     private TextView hourText;
+    private TextView colonText;
     private TextView minuteText;
     private TextView dateText;
     private TextView batteryText;
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
 
         timeContainer = (LinearLayout) findViewById(R.id.timeContainer);
         hourText = (TextView) findViewById(R.id.hourText);
+        colonText = (TextView) findViewById(R.id.colonText);
         minuteText = (TextView) findViewById(R.id.minuteText);
         dateText = (TextView) findViewById(R.id.dateText);
         batteryText = (TextView) findViewById(R.id.batteryText);
@@ -108,40 +110,51 @@ public class MainActivity extends Activity {
         ViewGroup.LayoutParams hParams = hourText.getLayoutParams();
         ViewGroup.LayoutParams mParams = minuteText.getLayoutParams();
 
+        if (dateText != null) {
+            dateText.setVisibility(View.VISIBLE);
+        }
+
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            // 縱向：上下擺
+            // 縱向：上下擺，無兩點，字體更大
             if (timeContainer != null) {
                 timeContainer.setOrientation(LinearLayout.VERTICAL);
+            }
+            if (colonText != null) {
+                colonText.setVisibility(View.GONE);
             }
             if (hParams instanceof ViewGroup.MarginLayoutParams) {
                 ((ViewGroup.MarginLayoutParams) hParams).setMargins(0, 0, 0, 0);
                 hourText.setLayoutParams(hParams);
             }
             if (mParams instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) mParams).setMargins(0, 8, 0, 0);
+                ((ViewGroup.MarginLayoutParams) mParams).setMargins(0, 4, 0, 0);
                 minuteText.setLayoutParams(mParams);
             }
-            hourText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 160);
-            minuteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 160);
+            hourText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 230);
+            minuteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 230);
             dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
             if (batteryText != null) {
                 batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
             }
         } else {
-            // 橫向：左右擺
+            // 橫向：左右擺，HH:mm 格式，字體放大
             if (timeContainer != null) {
                 timeContainer.setOrientation(LinearLayout.HORIZONTAL);
             }
+            if (colonText != null) {
+                colonText.setVisibility(View.VISIBLE);
+                colonText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 220);
+            }
             if (hParams instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) hParams).setMargins(0, 0, 16, 0);
+                ((ViewGroup.MarginLayoutParams) hParams).setMargins(0, 0, 6, 0);
                 hourText.setLayoutParams(hParams);
             }
             if (mParams instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) mParams).setMargins(0, 0, 0, 0);
+                ((ViewGroup.MarginLayoutParams) mParams).setMargins(6, 0, 0, 0);
                 minuteText.setLayoutParams(mParams);
             }
-            hourText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 200);
-            minuteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 200);
+            hourText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 220);
+            minuteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 220);
             dateText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
             if (batteryText != null) {
                 batteryText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
